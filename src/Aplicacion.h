@@ -1,5 +1,5 @@
 // Aplicacion.h
-// Interfaz grafica (SFML 3): menus, pantallas y manejo de eventos.
+// Interfaz grafica (SFML 3) con el tema "Invierno": menus, pantallas y eventos.
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <memory>
@@ -13,13 +13,8 @@
 
 // Pantallas del programa
 enum class Pantalla {
-    MenuPrincipal,
-    PedirAlias,
-    SeleccionNivel,
-    JuegoManual,
-    ConfigInteligente,
-    SolucionInteligente,
-    Reporte
+    MenuPrincipal, PedirAlias, SeleccionNivel, JuegoManual,
+    ConfigInteligente, SolucionInteligente, Reporte
 };
 
 // Acciones que puede disparar un boton
@@ -31,12 +26,16 @@ enum class Accion {
     PasoAnterior, PasoSiguiente, Reproducir
 };
 
-// Boton rectangular con texto
+enum class EstiloBoton { Primario, Secundario, Chip };
+enum class Alineacion { Izquierda, Centro, Derecha };
+
+// Boton rectangular con esquinas redondeadas
 struct Boton {
     sf::FloatRect area;
     std::string etiqueta;
     Accion accion;
     bool habilitado;
+    EstiloBoton estilo;
 };
 
 /**
@@ -46,8 +45,10 @@ struct Boton {
 class Aplicacion {
 private:
     sf::RenderWindow ventana;
-    sf::Font fuente;
+    sf::Font fuente;                    // texto normal
+    sf::Font fuenteNegrita;             // titulos y numeros
     bool fuenteCargada;
+    bool fuenteNegritaCargada;
     GestorSonidos sonidos;
     GestorPuntuaciones puntuaciones;
     std::unique_ptr<ModoManual> modoManual;
@@ -64,13 +65,26 @@ private:
     sf::Clock relojReproduccion;
     bool puntosRegistrados;
 
+    static sf::ContextSettings crearAjustesGraficos();
+
     // --- Utilidades de dibujo ---
-    bool cargarFuente();
-    void dibujarTexto(const std::string& contenido, float x, float y, unsigned int tamanio,
-                      sf::Color color, bool centrado = false);
+    bool cargarFuentes();
+    void dibujarTexto(const std::string& contenido, float x, float yCentro, unsigned int tamanio,
+                      sf::Color color, Alineacion alineacion = Alineacion::Izquierda,
+                      bool negrita = false, float espaciado = 1.f);
+    float medirAncho(const std::string& contenido, unsigned int tamanio, bool negrita);
+    void dibujarRectRedondeado(sf::FloatRect area, float radio, sf::Color relleno,
+                               sf::Color borde = sf::Color::Transparent, float grosor = 0.f);
+    void dibujarCirculo(float cx, float cy, float radio, sf::Color relleno);
+    void dibujarFlecha(float cx, float cy);
     void dibujarBoton(const Boton& boton);
-    void dibujarTablero(const Tablero& tablero, float x, float y, float tamCasilla,
-                        int resaltada = -1, int seleccionada = -1);
+    void dibujarTablero(const Tablero& tablero, float x, float y, float lado, bool conMarco,
+                        float margenInterno, float separacion, int resaltada = -1, int seleccionada = -1);
+    void dibujarEncabezado(const std::string& titulo, const std::string& subtitulo);
+    void dibujarChip(const std::string& texto);
+    void dibujarBarraMensaje(float yCentro, bool centrada, const std::string& textoPorDefecto);
+    void dibujarTarjetaDato(float x, float y, float ancho, const std::string& etiqueta,
+                            const std::string& valor);
     static std::vector<std::string> dividirEnLineas(const std::string& texto, std::size_t maximo);
 
     // --- Pantallas ---
@@ -81,7 +95,6 @@ private:
     void dibujarConfigInteligente();
     void dibujarSolucion();
     void dibujarReporte();
-    void dibujarMensaje(float x, float y, bool centrado);
 
     // --- Logica de interfaz ---
     std::vector<Boton> obtenerBotones() const;
@@ -93,13 +106,14 @@ private:
     void clicEnJuegoManual(sf::Vector2f posicion);
     void clicEnConfiguracion(sf::Vector2f posicion);
     void revisarFinDePartida();
-    int calcularCasilla(sf::Vector2f punto, float x, float y, float tamCasilla) const;
+    int calcularCasilla(sf::Vector2f punto, float x, float y, float lado,
+                        float margenInterno, float separacion) const;
     void mostrarMensaje(const std::string& texto, bool esError);
     void actualizar();
     void dibujar();
 
-    static Boton crearBoton(float x, float y, float ancho, float alto,
-                            const std::string& etiqueta, Accion accion, bool habilitado = true);
+    static Boton crearBoton(float x, float y, float ancho, float alto, const std::string& etiqueta,
+                            Accion accion, EstiloBoton estilo, bool habilitado = true);
 
 public:
     Aplicacion();

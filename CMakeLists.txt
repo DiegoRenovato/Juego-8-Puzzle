@@ -54,3 +54,7 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy -t $<TARGET_FILE_DIR:Puzzle8> $<TARGET_RUNTIME_DLLS:Puzzle8>
         COMMAND_EXPAND_LISTS)
 endif()
+
+# Copia la carpeta assets (fuentes) junto al ejecutable
+add_custom_command(TARGET Puzzle8 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:Puzzle8>/assets)

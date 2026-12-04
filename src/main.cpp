@@ -6,8 +6,8 @@
 int main() {
     Aplicacion aplicacion;
     if (!aplicacion.inicializar()) {
-        std::cerr << "No se pudo cargar ninguna fuente. Copia un archivo .ttf como "
-                     "assets/fuente.ttf junto al ejecutable.\n";
+        std::cerr << "No se pudo cargar ninguna fuente. Copia Sora-Regular.ttf y Sora-Bold.ttf "
+                     "en la carpeta assets/ (ver assets/LEEME.txt).\n";
         return 1;
     }
     aplicacion.ejecutar();
