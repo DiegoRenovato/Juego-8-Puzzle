@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.26)
 project(Puzzle8 LANGUAGES CXX)
 
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -19,8 +20,7 @@ add_library(logica STATIC
     src/Jugador.cpp
     src/GestorPuntuaciones.cpp
     src/ModoManual.cpp
-    src/ModoInteligente.cpp
-)
+    src/ModoInteligente.cpp)
 target_include_directories(logica PUBLIC src)
 
 # ---------- SFML 3: se usa la instalada; si no existe, se descarga ----------
@@ -40,8 +40,7 @@ endif()
 add_executable(Puzzle8
     src/main.cpp
     src/Aplicacion.cpp
-    src/GestorSonidos.cpp
-)
+    src/GestorSonidos.cpp)
 target_link_libraries(Puzzle8 PRIVATE logica SFML::Graphics SFML::Audio)
 
 if(MINGW)
@@ -58,3 +57,7 @@ endif()
 # Copia la carpeta assets (fuentes) junto al ejecutable
 add_custom_command(TARGET Puzzle8 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:Puzzle8>/assets)
+
+# ---------- Pruebas de la logica (no necesitan SFML) ----------
+add_executable(prueba_logica tests/prueba_logica.cpp)
+target_link_libraries(prueba_logica PRIVATE logica)

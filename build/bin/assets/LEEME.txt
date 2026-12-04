@@ -1,0 +1,10 @@
+FUENTE SORA (recomendada para que el juego se vea como el diseño)
+
+1. Descarga "Sora" desde https://fonts.google.com/specimen/Sora (boton "Get font" > "Download all").
+2. Del .zip abre la carpeta "static" y copia estos dos archivos a esta carpeta (assets/):
+      Sora-Regular.ttf
+      Sora-Bold.ttf
+3. Vuelve a compilar (CMake copia assets/ junto al ejecutable).
+
+Si no estan, el juego usa Segoe UI / Arial del sistema y sigue funcionando.
+Usa los archivos de la carpeta "static", no el archivo variable (Sora[wght].ttf).

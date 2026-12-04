@@ -1,0 +1,3 @@
+C:\msys64\ucrt64\bin\cmake.exe -E rm -f CMakeFiles\prueba_logica.dir/objects.a
+C:\msys64\ucrt64\bin\ar.exe qc CMakeFiles\prueba_logica.dir/objects.a @CMakeFiles\prueba_logica.dir\objects1.rsp
+C:\msys64\ucrt64\bin\g++.exe -g -Wl,--whole-archive CMakeFiles\prueba_logica.dir/objects.a -Wl,--no-whole-archive -o bin\prueba_logica.exe -Wl,--out-implib,libprueba_logica.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\prueba_logica.dir\linkLibs.rsp

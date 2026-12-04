@@ -6,7 +6,7 @@ outputs/
 *.exe
 
 #Ignorar esas carpetas (instrucciones en el .gitignore de mi compañero)
-build/
+#build/
 out/
 puntuaciones.txt
 .vscode/

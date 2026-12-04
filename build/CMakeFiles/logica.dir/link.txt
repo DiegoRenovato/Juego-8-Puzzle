@@ -1,0 +1,2 @@
+C:\msys64\ucrt64\bin\ar.exe qc liblogica.a CMakeFiles/logica.dir/src/Tablero.cpp.obj CMakeFiles/logica.dir/src/BuscadorAEstrella.cpp.obj CMakeFiles/logica.dir/src/Jugador.cpp.obj CMakeFiles/logica.dir/src/GestorPuntuaciones.cpp.obj CMakeFiles/logica.dir/src/ModoManual.cpp.obj CMakeFiles/logica.dir/src/ModoInteligente.cpp.obj
+C:\msys64\ucrt64\bin\ranlib.exe liblogica.a
