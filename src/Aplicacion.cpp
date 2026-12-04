@@ -84,7 +84,7 @@ sf::ContextSettings Aplicacion::crearAjustesGraficos() {
 
 Aplicacion::Aplicacion()
     : ventana(sf::VideoMode({ANCHO_VENTANA, ALTO_VENTANA}), "8-Puzzle",
-              sf::Style::Titlebar | sf::Style::Close, sf::State::Windowed, crearAjustesGraficos()),
+              sf::Style::Titlebar | sf::Style::Close | sf::Style::Resize, sf::State::Windowed, crearAjustesGraficos()),
       fuenteCargada(false), fuenteNegritaCargada(false), puntuaciones("puntuaciones.txt"),
       pantalla(Pantalla::MenuPrincipal), mensajeEsError(false),
       tableroSeleccionado(-1), casillaSeleccionada(-1),
@@ -199,7 +199,7 @@ void Aplicacion::dibujarFlecha(float cx, float cy) {
 
 // Boton con tres estilos y efecto al pasar el mouse.
 void Aplicacion::dibujarBoton(const Boton& boton) {
-    sf::Vector2f raton(sf::Mouse::getPosition(ventana));
+    sf::Vector2f raton = ventana.mapPixelToCoords(sf::Mouse::getPosition(ventana));
     bool encima = boton.habilitado && boton.area.contains(raton);
 
     sf::Color relleno, borde, colorTexto;
@@ -762,8 +762,10 @@ void Aplicacion::manejarTecla(sf::Keyboard::Key tecla) {
 void Aplicacion::manejarEvento(const sf::Event& evento) {
     if (evento.is<sf::Event::Closed>()) {
         ventana.close();
+    } else if (evento.is<sf::Event::Resized>()) {
+        ajustarVista();
     } else if (const auto* clic = evento.getIf<sf::Event::MouseButtonPressed>()) {
-        if (clic->button == sf::Mouse::Button::Left) manejarClic(sf::Vector2f(clic->position));
+        if (clic->button == sf::Mouse::Button::Left) manejarClic(ventana.mapPixelToCoords(clic->position));
     } else if (const auto* texto = evento.getIf<sf::Event::TextEntered>()) {
         manejarTexto(texto->unicode);
     } else if (const auto* tecla = evento.getIf<sf::Event::KeyPressed>()) {
@@ -798,6 +800,25 @@ void Aplicacion::dibujar() {
     }
     for (const Boton& boton : obtenerBotones()) dibujarBoton(boton);
     ventana.display();
+}
+
+// Mantiene el area logica de 900x640 y la centra en la ventana (con bandas si cambia la proporcion).
+void Aplicacion::ajustarVista() {
+    sf::Vector2u tamanio = ventana.getSize();
+    float relacionVentana = static_cast<float>(tamanio.x) / static_cast<float>(tamanio.y);
+    float relacionContenido = static_cast<float>(ANCHO_VENTANA) / static_cast<float>(ALTO_VENTANA);
+
+    float ancho = 1.f, alto = 1.f, x = 0.f, y = 0.f;
+    if (relacionVentana > relacionContenido) {          // ventana mas ancha: bandas a los lados
+        ancho = relacionContenido / relacionVentana;
+        x = (1.f - ancho) / 2.f;
+    } else {                                            // ventana mas alta: bandas arriba y abajo
+        alto = relacionVentana / relacionContenido;
+        y = (1.f - alto) / 2.f;
+    }
+    sf::View vista(sf::FloatRect({0.f, 0.f}, {static_cast<float>(ANCHO_VENTANA), static_cast<float>(ALTO_VENTANA)}));
+    vista.setViewport(sf::FloatRect({x, y}, {ancho, alto}));
+    ventana.setView(vista);
 }
 
 void Aplicacion::ejecutar() {

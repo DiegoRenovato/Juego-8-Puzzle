@@ -110,6 +110,7 @@ private:
                         float margenInterno, float separacion) const;
     void mostrarMensaje(const std::string& texto, bool esError);
     void actualizar();
+    void ajustarVista();    // escala el contenido al tamaño actual de la ventana
     void dibujar();
 
     static Boton crearBoton(float x, float y, float ancho, float alto, const std::string& etiqueta,
