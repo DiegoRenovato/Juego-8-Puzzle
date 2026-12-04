@@ -2,9 +2,11 @@
 // Interfaz de texto: menus y captura de datos con validacion.
 #pragma once
 #include <string>
+#include <memory>
 #include "GestorPuntuaciones.h"
 #include "ModoInteligente.h"
 #include "ModoManual.h"
+#include "Nivel.h"
 
 /**
  * Clase Consola
@@ -26,6 +28,7 @@ private:
     // Un alias valido tiene de 1 a 12 letras, numeros o guion bajo.
     static bool aliasValido(const std::string& alias);
     std::string pedirAlias();
+    std::unique_ptr<Nivel> elegirNivel();
     void jugarManual();
     void jugarInteligente();
     void mostrarSolucion(ModoInteligente& modo);

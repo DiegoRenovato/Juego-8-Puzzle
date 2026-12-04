@@ -77,10 +77,25 @@ std::string Consola::pedirAlias() {
     }
 }
 
+// Muestra las reglas de cada nivel y devuelve el elegido.
+std::unique_ptr<Nivel> Consola::elegirNivel() {
+    NivelUno uno;
+    NivelDos dos;
+    const Nivel* niveles[2] = {&uno, &dos};
+    std::cout << "\n";
+    for (int i = 0; i < 2; ++i) {
+        std::cout << (i + 1) << ". " << niveles[i]->obtenerNombre() << "\n";
+        for (const std::string& regla : niveles[i]->obtenerReglas()) std::cout << "   - " << regla << "\n";
+    }
+    int opcion = leerEntero("Elige el nivel (1-2): ", 1, 2);
+    if (opcion == 1) return std::make_unique<NivelUno>();
+    return std::make_unique<NivelDos>();
+}
+
 // Partida manual: el jugador escribe el numero de la ficha que quiere mover.
 void Consola::jugarManual() {
     std::string alias = pedirAlias();
-    ModoManual modo;
+    ModoManual modo(elegirNivel());
     modo.iniciar();
     bool puntosRegistrados = false;
 
@@ -88,7 +103,10 @@ void Consola::jugarManual() {
         std::cout << "\n";
         dibujarTablero(modo.obtenerTablero());
         std::cout << "Movimientos: " << modo.obtenerMovimientos();
-        std::cout << "   Sugerencias usadas: " << modo.obtenerSugerenciasUsadas();
+        if (modo.obtenerLimiteMovimientos() > 0) std::cout << " / " << modo.obtenerLimiteMovimientos();
+        int restantes = modo.obtenerSugerenciasRestantes();
+        if (restantes < 0) std::cout << "   Sugerencias usadas: " << modo.obtenerSugerenciasUsadas();
+        else std::cout << "   Sugerencias restantes: " << restantes;
         std::cout << "\n";
 
         std::string opciones;
@@ -133,6 +151,8 @@ void Consola::jugarManual() {
                     std::cout << "¡Ganaste en " << modo.obtenerMovimientos() << " movimientos! +" << puntos
                               << " puntos (mínimo: " << modo.obtenerMovimientosOptimos() << ").\n";
                 }
+            } else if (modo.haPerdido()) {
+                std::cout << "Alcanzaste el límite de movimientos. Partida perdida (0 puntos).\n";
             }
         }
     }
