@@ -1,0 +1,12 @@
+#Ignorar la carpeta outputs y todo su contenido
+/outputs/
+outputs/
+
+#Ignorar cualquier archivo .exe en cualquier carpeta
+*.exe
+
+#Ignorar esas carpetas (instrucciones en el .gitignore de mi compañero)
+build/
+out/
+puntuaciones.txt
+#.vscode/
