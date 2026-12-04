@@ -110,16 +110,71 @@ void Consola::jugarManual() {
     }
 }
 
+// Modo inteligente: se editan el inicio y la meta y A* calcula la solucion.
+void Consola::jugarInteligente() {
+    ModoInteligente modo;
+    modo.iniciar();
+
+    while (true) {
+        std::cout << "\n--- Modo inteligente ---\nInicio:\n";
+        dibujarTablero(modo.obtenerInicio());
+        std::cout << "Meta:\n";
+        dibujarTablero(modo.obtenerMeta());
+        std::cout << "1. Intercambiar dos casillas del inicio\n"
+                     "2. Intercambiar dos casillas de la meta\n"
+                     "3. Inicio aleatorio\n"
+                     "4. Meta clásica\n"
+                     "5. Resolver con A*\n"
+                     "0. Volver\n";
+        int opcion = leerEntero("Opción: ", 0, 5);
+
+        if (opcion == 0) {
+            return;
+        } else if (opcion == 1 || opcion == 2) {
+            int primera = leerEntero("Primera casilla (1-9, por filas): ", 1, 9);
+            int segunda = leerEntero("Segunda casilla (1-9, por filas): ", 1, 9);
+            if (opcion == 1) modo.intercambiarCasillasInicio(primera - 1, segunda - 1);
+            else modo.intercambiarCasillasMeta(primera - 1, segunda - 1);
+        } else if (opcion == 3) {
+            modo.generarInicioAleatorio();
+        } else if (opcion == 4) {
+            modo.restablecerMetaClasica();
+        } else if (modo.calcularSolucion()) {
+            mostrarSolucion(modo);
+        } else {
+            std::cout << modo.obtenerMotivoError() << "\n";
+        }
+    }
+}
+
+// Recorre la traza de la solucion un paso a la vez.
+void Consola::mostrarSolucion(ModoInteligente& modo) {
+    std::cout << "\nSolución óptima: " << modo.obtenerTotalPasos() << " movimientos.\n";
+    while (true) {
+        std::cout << "\nPaso " << modo.obtenerPasoActual() << " de " << modo.obtenerTotalPasos() << "\n";
+        dibujarTablero(modo.obtenerTableroDelPaso());
+        if (modo.estaTerminado()) {
+            std::cout << "¡Meta alcanzada!\n";
+            return;
+        }
+        std::string respuesta = aMinusculas(leerLinea("Enter = siguiente paso, q = salir: "));
+        if (respuesta == "q") return;
+        modo.avanzarPaso();
+    }
+}
+
 void Consola::ejecutar() {
-    const int opcionMaxima = 1;
+    const int opcionMaxima = 2;
     try {
         while (true) {
             std::cout << "\n=== 8-PUZZLE ===\n1. Modo manual\n";
+            std::cout << "2. Modo inteligente\n";
             std::cout << "0. Salir\n";
             int opcion = leerEntero("Opción: ", 0, opcionMaxima);
 
             if (opcion == 0) return;
             if (opcion == 1) jugarManual();
+            if (opcion == 2) jugarInteligente();
         }
     } catch (const FinDeEntrada&) {
         std::cout << "\n";

@@ -2,6 +2,7 @@
 // Interfaz de texto: menus y captura de datos con validacion.
 #pragma once
 #include <string>
+#include "ModoInteligente.h"
 #include "ModoManual.h"
 
 /**
@@ -21,6 +22,8 @@ private:
     static void dibujarTablero(const Tablero& tablero);
 
     void jugarManual();
+    void jugarInteligente();
+    void mostrarSolucion(ModoInteligente& modo);
 
 public:
     Consola();

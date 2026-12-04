@@ -17,6 +17,7 @@ add_library(logica STATIC
     src/Tablero.cpp
     src/BuscadorAEstrella.cpp
     src/ModoManual.cpp
+    src/ModoInteligente.cpp
 )
 target_include_directories(logica PUBLIC src)
 
