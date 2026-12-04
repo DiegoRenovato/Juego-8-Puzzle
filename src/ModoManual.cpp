@@ -1,8 +1,10 @@
 // ModoManual.cpp
 #include "ModoManual.h"
+#include <algorithm>
 
 ModoManual::ModoManual()
-    : movimientos(0), sugerenciasUsadas(0), posicionSugerida(-1), partidaGanada(false) {}
+    : movimientos(0), sugerenciasUsadas(0), movimientosOptimos(0), posicionSugerida(-1),
+      partidaGanada(false) {}
 
 // Mezcla el tablero con movimientos legales y reinicia los contadores.
 void ModoManual::iniciar() {
@@ -11,6 +13,8 @@ void ModoManual::iniciar() {
         tableroActual = Tablero();
         tableroActual.mezclarAleatorio(30);
     } while (tableroActual == tableroMeta);
+    std::vector<Tablero> traza = buscador.resolver(tableroActual, tableroMeta);
+    movimientosOptimos = traza.empty() ? 0 : static_cast<int>(traza.size()) - 1;
 
     movimientos = 0;
     sugerenciasUsadas = 0;
@@ -57,5 +61,12 @@ int ModoManual::obtenerPosicionSugerida() const { return posicionSugerida; }
 int ModoManual::obtenerMovimientos() const { return movimientos; }
 int ModoManual::obtenerSugerenciasUsadas() const { return sugerenciasUsadas; }
 
+int ModoManual::obtenerMovimientosOptimos() const { return movimientosOptimos; }
 bool ModoManual::haGanado() const { return partidaGanada; }
 
+// Puntos: 100 base, -3 por cada movimiento extra sobre el minimo y -2 por sugerencia.
+int ModoManual::calcularPuntosObtenidos() const {
+    if (!partidaGanada) return 0;
+    int extras = std::max(0, movimientos - movimientosOptimos);
+    return std::max(10, 100 - 3 * extras - 2 * sugerenciasUsadas);
+}

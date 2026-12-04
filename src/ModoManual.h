@@ -15,6 +15,7 @@ private:
     BuscadorAEstrella buscador;         // calcula optimos y sugerencias
     int movimientos;                    // movimientos realizados
     int sugerenciasUsadas;              // sugerencias consumidas
+    int movimientosOptimos;             // minimo posible desde el estado inicial
     int posicionSugerida;               // pieza resaltada (-1 = ninguna)
     std::unordered_set<std::string> estadosVisitados;   // historial para que A* no cicle
     bool partidaGanada;
@@ -31,5 +32,7 @@ public:
     int obtenerPosicionSugerida() const;
     int obtenerMovimientos() const;
     int obtenerSugerenciasUsadas() const;
+    int obtenerMovimientosOptimos() const;
     bool haGanado() const;
+    int calcularPuntosObtenidos() const;        // puntos si ganó, 0 en otro caso
 };

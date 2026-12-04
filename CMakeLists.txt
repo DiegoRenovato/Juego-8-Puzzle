@@ -16,6 +16,8 @@ endif()
 add_library(logica STATIC
     src/Tablero.cpp
     src/BuscadorAEstrella.cpp
+    src/Jugador.cpp
+    src/GestorPuntuaciones.cpp
     src/ModoManual.cpp
     src/ModoInteligente.cpp
 )
