@@ -417,6 +417,7 @@ void Aplicacion::ejecutarAccion(Accion accion) {
             if (modoManual->pedirSugerencia()) {
                 mostrarMensaje("Mueve la pieza resaltada en amarillo.", false);
             } else {
+                sonidos.reproducirError();
                 mostrarMensaje("No quedan sugerencias disponibles.", true);
             }
         }
@@ -442,6 +443,7 @@ void Aplicacion::ejecutarAccion(Accion accion) {
                 mostrarMensaje("", false);
                 pantalla = Pantalla::SolucionInteligente;
             } else {
+                sonidos.reproducirError();
                 mostrarMensaje(modoInteligente->obtenerMotivoError(), true);
             }
         }
@@ -451,10 +453,10 @@ void Aplicacion::ejecutarAccion(Accion accion) {
         pantalla = Pantalla::ConfigInteligente;
         break;
     case Accion::PasoAnterior:
-        if (modoInteligente) modoInteligente->retrocederPaso();
+        if (modoInteligente && modoInteligente->retrocederPaso()) sonidos.reproducirMovimiento();
         break;
     case Accion::PasoSiguiente:
-        if (modoInteligente) modoInteligente->avanzarPaso();
+        if (modoInteligente && modoInteligente->avanzarPaso()) sonidos.reproducirMovimiento();
         break;
     case Accion::Reproducir:
         reproduccionAutomatica = !reproduccionAutomatica;
@@ -481,11 +483,13 @@ void Aplicacion::revisarFinDePartida() {
         puntuaciones.registrarPuntos(alias, puntos);
         bool guardado = puntuaciones.guardar();
         puntosRegistrados = true;
+        sonidos.reproducirVictoria();
         std::string texto = "¡Ganaste en " + std::to_string(modoManual->obtenerMovimientos()) +
                             " movimientos! +" + std::to_string(puntos) + " puntos.";
         if (!guardado) texto += " (No se pudo guardar el archivo)";
         mostrarMensaje(texto, !guardado);
     } else if (modoManual->haPerdido()) {
+        sonidos.reproducirError();
         mostrarMensaje("Alcanzaste el límite de movimientos. Partida perdida (0 puntos).", true);
     }
 }
@@ -496,8 +500,11 @@ void Aplicacion::clicEnJuegoManual(sf::Vector2f posicion) {
     if (casilla < 0) return;
 
     if (modoManual->procesarClic(casilla)) {
+        sonidos.reproducirMovimiento();
         mostrarMensaje("", false);
         revisarFinDePartida();
+    } else {
+        sonidos.reproducirError();      // ficha que no esta junto al hueco
     }
 }
 
@@ -523,6 +530,7 @@ void Aplicacion::clicEnConfiguracion(sf::Vector2f posicion) {
         if (tablero == 0) modoInteligente->intercambiarCasillasInicio(casillaSeleccionada, casilla);
         else modoInteligente->intercambiarCasillasMeta(casillaSeleccionada, casilla);
         tableroSeleccionado = -1;
+        sonidos.reproducirMovimiento();
         mostrarMensaje("", false);
     }
 }
@@ -539,8 +547,9 @@ void Aplicacion::manejarClic(sf::Vector2f posicion) {
     } else if (pantalla == Pantalla::ConfigInteligente) {
         clicEnConfiguracion(posicion);
     } else if (pantalla == Pantalla::SolucionInteligente && modoInteligente) {
-        if (calcularCasilla(posicion, SOLUCION_X, SOLUCION_Y, SOLUCION_TAM) >= 0) {
-            modoInteligente->procesarClic(0);   // clic sobre el tablero = siguiente paso
+        if (calcularCasilla(posicion, SOLUCION_X, SOLUCION_Y, SOLUCION_TAM) >= 0 &&
+            modoInteligente->procesarClic(0)) {
+            sonidos.reproducirMovimiento();     // clic sobre el tablero = siguiente paso
         }
     }
 }
@@ -586,7 +595,8 @@ void Aplicacion::actualizar() {
     if (pantalla == Pantalla::SolucionInteligente && reproduccionAutomatica && modoInteligente &&
         relojReproduccion.getElapsedTime().asSeconds() > 0.6f) {
         relojReproduccion.restart();
-        if (!modoInteligente->avanzarPaso()) reproduccionAutomatica = false;
+        if (modoInteligente->avanzarPaso()) sonidos.reproducirMovimiento();
+        else reproduccionAutomatica = false;
     }
 }
 

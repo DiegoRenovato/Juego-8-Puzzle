@@ -24,7 +24,7 @@ add_library(logica STATIC
 target_include_directories(logica PUBLIC src)
 
 # ---------- SFML 3: se usa la instalada; si no existe, se descarga ----------
-find_package(SFML 3 COMPONENTS Graphics QUIET)
+find_package(SFML 3 COMPONENTS Graphics Audio QUIET)
 if(NOT SFML_FOUND)
     message(STATUS "SFML 3 no encontrada en el sistema: se descargara con FetchContent")
     include(FetchContent)
@@ -40,8 +40,9 @@ endif()
 add_executable(Puzzle8
     src/main.cpp
     src/Aplicacion.cpp
+    src/GestorSonidos.cpp
 )
-target_link_libraries(Puzzle8 PRIVATE logica SFML::Graphics)
+target_link_libraries(Puzzle8 PRIVATE logica SFML::Graphics SFML::Audio)
 
 if(MINGW)
     target_link_options(Puzzle8 PRIVATE -static-libgcc -static-libstdc++)

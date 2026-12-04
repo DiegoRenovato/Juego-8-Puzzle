@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "GestorPuntuaciones.h"
+#include "GestorSonidos.h"
 #include "ModoInteligente.h"
 #include "ModoManual.h"
 #include "Nivel.h"
@@ -47,6 +48,7 @@ private:
     sf::RenderWindow ventana;
     sf::Font fuente;
     bool fuenteCargada;
+    GestorSonidos sonidos;
     GestorPuntuaciones puntuaciones;
     std::unique_ptr<ModoManual> modoManual;
     std::unique_ptr<ModoInteligente> modoInteligente;
