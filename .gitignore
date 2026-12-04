@@ -9,4 +9,4 @@ outputs/
 build/
 out/
 puntuaciones.txt
-#.vscode/
+.vscode/

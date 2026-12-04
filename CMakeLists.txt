@@ -15,6 +15,7 @@ endif()
 # ---------- Logica del juego (sin librerias graficas) ----------
 add_library(logica STATIC
     src/Tablero.cpp
+    src/BuscadorAEstrella.cpp
     src/ModoManual.cpp
 )
 target_include_directories(logica PUBLIC src)

@@ -1,7 +1,8 @@
 // ModoManual.cpp
 #include "ModoManual.h"
 
-ModoManual::ModoManual() : movimientos(0), partidaGanada(false) {}
+ModoManual::ModoManual()
+    : movimientos(0), sugerenciasUsadas(0), posicionSugerida(-1), partidaGanada(false) {}
 
 // Mezcla el tablero con movimientos legales y reinicia los contadores.
 void ModoManual::iniciar() {
@@ -12,6 +13,10 @@ void ModoManual::iniciar() {
     } while (tableroActual == tableroMeta);
 
     movimientos = 0;
+    sugerenciasUsadas = 0;
+    posicionSugerida = -1;
+    estadosVisitados.clear();
+    estadosVisitados.insert(tableroActual.generarClave());
     partidaGanada = false;
 }
 
@@ -21,6 +26,8 @@ bool ModoManual::procesarClic(int posicion) {
     if (!tableroActual.moverPieza(posicion)) return false;
 
     ++movimientos;
+    posicionSugerida = -1;      // la sugerencia anterior ya no aplica
+    estadosVisitados.insert(tableroActual.generarClave());
 
     if (tableroActual == tableroMeta) partidaGanada = true;
     return true;
@@ -32,7 +39,23 @@ std::string ModoManual::obtenerEstado() const {
     return partidaGanada ? "Ganaste" : "En juego";
 }
 
+// Usa A* con altura limitada. Una sugerencia ya mostrada no consume otra.
+bool ModoManual::pedirSugerencia() {
+    if (estaTerminado()) return false;
+    if (posicionSugerida >= 0) return true;
+
+    const int altura = 12;
+    int posicion = buscador.sugerirMovimiento(tableroActual, tableroMeta, altura, estadosVisitados);
+    if (posicion < 0) return false;
+
+    posicionSugerida = posicion;
+    ++sugerenciasUsadas;
+    return true;
+}
+
+int ModoManual::obtenerPosicionSugerida() const { return posicionSugerida; }
 int ModoManual::obtenerMovimientos() const { return movimientos; }
+int ModoManual::obtenerSugerenciasUsadas() const { return sugerenciasUsadas; }
 
 bool ModoManual::haGanado() const { return partidaGanada; }
 

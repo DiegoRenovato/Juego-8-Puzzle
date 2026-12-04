@@ -69,6 +69,7 @@ void Consola::jugarManual() {
         std::cout << "\n";
         dibujarTablero(modo.obtenerTablero());
         std::cout << "Movimientos: " << modo.obtenerMovimientos();
+        std::cout << "   Sugerencias usadas: " << modo.obtenerSugerenciasUsadas();
         std::cout << "\n";
 
         std::string opciones;
@@ -76,6 +77,7 @@ void Consola::jugarManual() {
             opciones = "n = nuevo juego, m = menú: ";
         } else {
             opciones = "Ficha a mover (1-8)";
+            opciones += ", s = sugerir";
             opciones += ", n = nuevo juego, m = menú: ";
         }
         std::string comando = aMinusculas(leerLinea(opciones));
@@ -84,6 +86,13 @@ void Consola::jugarManual() {
             return;
         } else if (comando == "n") {
             modo.iniciar();
+        } else if (comando == "s") {
+            if (modo.pedirSugerencia()) {
+                int ficha = modo.obtenerTablero().obtenerValor(modo.obtenerPosicionSugerida());
+                std::cout << "Pista: desliza el " << ficha << " hacia el espacio libre.\n";
+            } else {
+                std::cout << "No hay sugerencias disponibles.\n";
+            }
         } else {
             int ficha = 0;
             if (modo.estaTerminado()) {
