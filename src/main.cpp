@@ -1,15 +1,15 @@
 // main.cpp
 // Punto de entrada del programa.
-#ifdef _WIN32
-#include <windows.h>
-#endif
-#include "Consola.h"
+#include <iostream>
+#include "Aplicacion.h"
 
 int main() {
-#ifdef _WIN32
-    SetConsoleOutputCP(CP_UTF8);    // para ver acentos en la consola de Windows
-#endif
-    Consola consola;
-    consola.ejecutar();
+    Aplicacion aplicacion;
+    if (!aplicacion.inicializar()) {
+        std::cerr << "No se pudo cargar ninguna fuente. Copia un archivo .ttf como "
+                     "assets/fuente.ttf junto al ejecutable.\n";
+        return 1;
+    }
+    aplicacion.ejecutar();
     return 0;
 }

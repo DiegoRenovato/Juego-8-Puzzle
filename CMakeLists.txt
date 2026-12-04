@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.26)
 project(Puzzle8 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -23,6 +23,33 @@ add_library(logica STATIC
 )
 target_include_directories(logica PUBLIC src)
 
+# ---------- SFML 3: se usa la instalada; si no existe, se descarga ----------
+find_package(SFML 3 COMPONENTS Graphics QUIET)
+if(NOT SFML_FOUND)
+    message(STATUS "SFML 3 no encontrada en el sistema: se descargara con FetchContent")
+    include(FetchContent)
+    FetchContent_Declare(SFML
+        GIT_REPOSITORY https://github.com/SFML/SFML.git
+        GIT_TAG 3.0.0
+        GIT_SHALLOW ON
+        SYSTEM)
+    FetchContent_MakeAvailable(SFML)
+endif()
+
 # ---------- Juego ----------
-add_executable(Puzzle8 src/main.cpp src/Consola.cpp)
-target_link_libraries(Puzzle8 PRIVATE logica)
+add_executable(Puzzle8
+    src/main.cpp
+    src/Aplicacion.cpp
+)
+target_link_libraries(Puzzle8 PRIVATE logica SFML::Graphics)
+
+if(MINGW)
+    target_link_options(Puzzle8 PRIVATE -static-libgcc -static-libstdc++)
+endif()
+
+# En Windows copia las DLL de SFML junto al ejecutable
+if(WIN32)
+    add_custom_command(TARGET Puzzle8 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy -t $<TARGET_FILE_DIR:Puzzle8> $<TARGET_RUNTIME_DLLS:Puzzle8>
+        COMMAND_EXPAND_LISTS)
+endif()
